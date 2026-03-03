@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+</head>
+<body>
+
+<h2>Admin Dashboard</h2>
+
+<h3>Registered Companies</h3>
+
+<table border="1">
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+
+    {% for company in companies %}
+    <tr>
+        <td>{{ company.name }}</td>
+        <td>{{ company.email }}</td>
+        <td>
+            {% if company.is_approved %}
+                Approved
+            {% else %}
+                Not Approved
+            {% endif %}
+        </td>
+        <td>
+            {% if not company.is_approved %}
+                <a href="/approve_company/{{ company.id }}">Approve</a>
+            {% else %}
+                ---
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+</body>
+</html>
