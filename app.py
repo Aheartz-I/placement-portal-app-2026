@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, redirect, url_for, session
 from config import Config
-from models import db, Admin, Student, Company
+from models import db, Admin, Student, Company, Drive, Application
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -28,6 +28,8 @@ def login():
         # Check Student
         student = Student.query.filter_by(email=email, password=password).first()
         if student:
+            if not student.is_active:
+                return "Your account has been deactivated by Admin."
             session["user_id"] = student.id
             session["role"] = "student"
             return redirect(url_for("student_dashboard"))
@@ -37,6 +39,8 @@ def login():
         if company:
             if not company.is_approved:
                 return "Company not approved by Admin yet"
+            if not company.is_active:
+                return "Your company account has been deactivated by Admin."
             session["user_id"] = company.id
             session["role"] = "company"
             return redirect(url_for("company_dashboard"))
@@ -72,8 +76,66 @@ def register():
 @app.route("/admin")
 def admin_dashboard():
     if "role" in session and session["role"] == "admin":
-        companies = Company.query.all()
-        return render_template("admin_dashboard.html", companies=companies)
+
+        total_companies = Company.query.count()
+        total_students = Student.query.count()
+        total_drives = Drive.query.count()
+        total_applications = Application.query.count()
+
+        search_company = request.args.get("company_search")
+        if search_company:
+            companies = Company.query.filter(
+                Company.name.contains(search_company)
+            ).all()
+        else:
+            companies = Company.query.all()
+
+
+        search_student = request.args.get("student_search")
+        if search_student:
+            students = Student.query.filter(
+                Student.name.contains(search_student)
+            ).all()
+        else:
+            students = Student.query.all()
+
+        drives = Drive.query.all()
+        applications = Application.query.all()
+
+        return render_template(
+            "admin_dashboard.html",
+            total_companies=total_companies,
+            total_students=total_students,
+            total_drives=total_drives,
+            total_applications=total_applications,
+            companies=companies,
+            students=students,
+            drives=drives,
+            applications=applications
+        )
+
+    return redirect(url_for("login"))
+
+
+@app.route("/deactivate_student/<int:student_id>")
+def deactivate_student(student_id):
+    if "role" in session and session["role"] == "admin":
+        student = Student.query.get(student_id)
+        if student:
+            student.is_active = False
+            db.session.commit()
+        return redirect(url_for("admin_dashboard"))
+    return redirect(url_for("login"))
+
+
+@app.route("/activate_student/<int:student_id>")
+def activate_student(student_id):
+    if "role" in session and session["role"] == "admin":
+        student = Student.query.get(student_id)
+        if student:
+            student.is_active = True
+            db.session.commit()
+        return redirect(url_for("admin_dashboard"))
     return redirect(url_for("login"))
 
 
@@ -88,11 +150,45 @@ def approve_company(company_id):
     return redirect(url_for("login"))
 
 
+@app.route("/reject_company/<int:company_id>")
+def reject_company(company_id):
+    if "role" in session and session["role"] == "admin":
+        company = Company.query.get(company_id)
+        if company:
+            company.is_approved = False
+            db.session.commit()
+        return redirect(url_for("admin_dashboard"))
+    return redirect(url_for("login"))
+
+
+@app.route("/approve_drive/<int:drive_id>")
+def approve_drive(drive_id):
+    if "role" in session and session["role"] == "admin":
+        drive = Drive.query.get(drive_id)
+        if drive:
+            drive.is_approved = True
+            db.session.commit()
+        return redirect(url_for("admin_dashboard"))
+    return redirect(url_for("login"))
+
+
+@app.route("/reject_drive/<int:drive_id>")
+def reject_drive(drive_id):
+    if "role" in session and session["role"] == "admin":
+        drive = Drive.query.get(drive_id)
+        if drive:
+            drive.is_approved = False
+            db.session.commit()
+        return redirect(url_for("admin_dashboard"))
+    return redirect(url_for("login"))
+
+
 @app.route("/student")
 def student_dashboard():
     if "role" in session and session["role"] == "student":
         return "Welcome Student Dashboard"
     return redirect(url_for("login"))
+
 
 
 @app.route("/company")
@@ -102,10 +198,13 @@ def company_dashboard():
     return redirect(url_for("login"))
 
 
+
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("login"))
+
+
 
 if __name__ == "__main__":
     with app.app_context():
@@ -116,5 +215,8 @@ if __name__ == "__main__":
             admin = Admin(username="admin", password="admin123")
             db.session.add(admin)
             db.session.commit()
+
+       
+
 
     app.run(debug=True)

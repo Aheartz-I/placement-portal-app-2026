@@ -7,13 +7,30 @@
 
 <h2>Admin Dashboard</h2>
 
+<h3>System Statistics</h3>
+
+<ul>
+    <li>Total Companies: {{ total_companies }}</li>
+    <li>Total Students: {{ total_students }}</li>
+    <li>Total Drives: {{ total_drives }}</li>
+    <li>Total Applications: {{ total_applications }}</li>
+</ul>
+
+<hr>
+
 <h3>Registered Companies</h3>
+<form method="GET" action="/admin">
+    <input type="text" name="company_search" placeholder="Search company by name">
+    <button type="submit">Search</button>
+</form>
+<br>
 
 <table border="1">
     <tr>
         <th>Name</th>
         <th>Email</th>
-        <th>Status</th>
+        <th>Approval</th>
+        <th>Active Status</th>
         <th>Action</th>
     </tr>
 
@@ -28,13 +45,134 @@
                 Not Approved
             {% endif %}
         </td>
+
+        <td>
+            {% if company.is_active %}
+                Active
+            {% else %}
+                Inactive
+            {% endif %}
+        </td>
+
         <td>
             {% if not company.is_approved %}
                 <a href="/approve_company/{{ company.id }}">Approve</a>
             {% else %}
-                ---
+                <a href="/reject_company/{{ company.id }}">Reject</a>
+            {% endif %}
+            |
+            {% if company.is_active %}
+                <a href="/deactivate_company/{{ company.id }}">Deactivate</a>
+            {% else %}
+                <a href="/activate_company/{{ company.id }}">Activate</a>
             {% endif %}
         </td>
+    </tr>
+    {% endfor %}
+</table>
+
+
+<hr>
+
+<h3>Registered Students</h3>
+
+<form method="GET" action="/admin">
+    <input type="text" name="student_search" placeholder="Search student by name">
+    <button type="submit">Search</button>
+</form>
+<br>
+
+
+<table border="1">
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+
+    {% for student in students %}
+    <tr>
+        <td>{{ student.name }}</td>
+        <td>{{ student.email }}</td>
+        <td>
+            {% if student.is_active %}
+                Active
+            {% else %}
+                Inactive
+            {% endif %}
+        </td>
+        <td>
+            {% if student.is_active %}
+                <a href="/deactivate_student/{{ student.id }}">Deactivate</a>
+            {% else %}
+                <a href="/activate_student/{{ student.id }}">Activate</a>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+
+<hr>
+
+<h3>Placement Drives</h3>
+
+<table border="1">
+    <tr>
+        <th>Drive Name</th>
+        <th>Job Title</th>
+        <th>Company</th>
+        <th>Status</th>
+        <th>Approval</th>
+        <th>Action</th>
+    </tr>
+
+    {% for drive in drives %}
+    <tr>
+        <td>{{ drive.drive_name }}</td>
+        <td>{{ drive.job_title }}</td>
+        <td>{{ drive.company.name }}</td>
+        <td>{{ drive.status }}</td>
+        <td>
+            {% if drive.is_approved %}
+                Approved
+            {% else %}
+                Not Approved
+            {% endif %}
+        </td>
+        <td>
+            {% if not drive.is_approved %}
+                <a href="/approve_drive/{{ drive.id }}">Approve</a>
+            {% else %}
+                <a href="/reject_drive/{{ drive.id }}">Reject</a>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+
+<hr>
+
+<h3>Job Applications</h3>
+
+<table border="1">
+    <tr>
+        <th>Student</th>
+        <th>Drive</th>
+        <th>Company</th>
+        <th>Status</th>
+        <th>Applied On</th>
+    </tr>
+
+    {% for application in applications %}
+    <tr>
+        <td>{{ application.student.name }}</td>
+        <td>{{ application.drive.drive_name }}</td>
+        <td>{{ application.drive.company.name }}</td>
+        <td>{{ application.status }}</td>
+        <td>{{ application.applied_on }}</td>
     </tr>
     {% endfor %}
 </table>
