@@ -23,14 +23,29 @@
 <th>Job Title</th>
 <th>Status</th>
 <th>Applications</th>
+<th>Action</th>
 </tr>
 
 {% for drive in drives %}
 <tr>
+
 <td>{{ drive.drive_name }}</td>
 <td>{{ drive.job_title }}</td>
 <td>{{ drive.status }}</td>
 <td>{{ drive.applications|length }}</td>
+
+
+<td>
+{% if drive.status == "Active" %}
+<a href="/close_drive/{{ drive.id }}">Close</a>
+{% else %}
+<a href="/activate_drive/{{ drive.id }}">Activate</a>
+{% endif %}
+
+<br>
+<a href="/drive_applications/{{ drive.id }}">View Applications</a>
+</td>
+
 </tr>
 {% endfor %}
 

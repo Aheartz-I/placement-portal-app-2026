@@ -261,6 +261,88 @@ def create_drive():
     return redirect(url_for("login"))
 
 
+@app.route("/close_drive/<int:drive_id>")
+def close_drive(drive_id):
+    if "role" in session and session["role"] == "company":
+
+        drive = Drive.query.get(drive_id)
+
+        if drive and drive.company_id == session["user_id"]:
+            drive.status = "Closed"
+            db.session.commit()
+
+        return redirect(url_for("company_dashboard"))
+
+    return redirect(url_for("login"))
+
+
+@app.route("/activate_drive/<int:drive_id>")
+def activate_drive(drive_id):
+    if "role" in session and session["role"] == "company":
+
+        drive = Drive.query.get(drive_id)
+
+        if drive and drive.company_id == session["user_id"]:
+            drive.status = "Active"
+            db.session.commit()
+
+        return redirect(url_for("company_dashboard"))
+
+    return redirect(url_for("login"))
+
+
+@app.route("/drive_applications/<int:drive_id>")
+def drive_applications(drive_id):
+
+    if "role" in session and session["role"] == "company":
+
+        drive = Drive.query.get(drive_id)
+
+        if drive and drive.company_id == session["user_id"]:
+            applications = Application.query.filter_by(drive_id=drive_id).all()
+
+            return render_template(
+                "drive_applications.html",
+                drive=drive,
+                applications=applications
+            )
+
+    return redirect(url_for("login"))
+
+
+@app.route("/shortlist_application/<int:app_id>")
+def shortlist_application(app_id):
+    if "role" in session and session["role"] == "company":
+        application = Application.query.get(app_id)
+        if application:
+            application.status = "Shortlisted"
+            db.session.commit()
+        return redirect(url_for("company_dashboard"))
+    return redirect(url_for("login"))
+
+
+@app.route("/select_application/<int:app_id>")
+def select_application(app_id):
+    if "role" in session and session["role"] == "company":
+        application = Application.query.get(app_id)
+        if application:
+            application.status = "Selected"
+            db.session.commit()
+        return redirect(url_for("company_dashboard"))
+    return redirect(url_for("login"))
+
+
+@app.route("/reject_application/<int:app_id>")
+def reject_application(app_id):
+    if "role" in session and session["role"] == "company":
+        application = Application.query.get(app_id)
+        if application:
+            application.status = "Rejected"
+            db.session.commit()
+        return redirect(url_for("company_dashboard"))
+    return redirect(url_for("login"))
+
+
 if __name__ == "__main__":
     with app.app_context():
         db.create_all()
