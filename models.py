@@ -40,8 +40,13 @@ class Drive(db.Model):
     drive_name = db.Column(db.String(150), nullable=False)
     job_title = db.Column(db.String(150), nullable=False)
     description = db.Column(db.Text)
+
+    required_skills = db.Column(db.Text)
+    experience_required = db.Column(db.String(100))
+
     salary = db.Column(db.String(100))
     location = db.Column(db.String(150))
+    
     status = db.Column(db.String(50), default="Active")
     is_approved = db.Column(db.Boolean, default=False)
 

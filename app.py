@@ -194,7 +194,26 @@ def student_dashboard():
 @app.route("/company")
 def company_dashboard():
     if "role" in session and session["role"] == "company":
-        return "Welcome Company Dashboard"
+
+        company = Company.query.get(session["user_id"])
+
+        # Check if company is approved by admin
+        if not company.is_approved:
+            return "Your company account is waiting for admin approval"
+
+        drives = Drive.query.filter_by(company_id=company.id).all()
+
+        applications = Application.query.join(Drive).filter(
+            Drive.company_id == company.id
+        ).all()
+
+        return render_template(
+            "company_dashboard.html",
+            company=company,
+            drives=drives,
+            applications=applications
+        )
+
     return redirect(url_for("login"))
 
 
@@ -204,6 +223,42 @@ def logout():
     session.clear()
     return redirect(url_for("login"))
 
+
+@app.route("/create_drive", methods=["GET", "POST"])
+def create_drive():
+    if "role" in session and session["role"] == "company":
+
+        company = Company.query.get(session["user_id"])
+
+        if request.method == "POST":
+
+            drive_name = request.form.get("drive_name")
+            job_title = request.form.get("job_title")
+            description = request.form.get("description")
+            required_skills = request.form.get("required_skills")
+            experience_required = request.form.get("experience_required")
+            salary = request.form.get("salary")
+            location = request.form.get("location")
+
+            new_drive = Drive(
+                drive_name=drive_name,
+                job_title=job_title,
+                description=description,
+                required_skills=required_skills,
+                experience_required=experience_required,
+                salary=salary,
+                location=location,
+                company_id=company.id
+            )
+
+            db.session.add(new_drive)
+            db.session.commit()
+
+            return redirect(url_for("company_dashboard"))
+
+        return render_template("create_drive.html")
+
+    return redirect(url_for("login"))
 
 
 if __name__ == "__main__":
