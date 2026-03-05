@@ -30,8 +30,11 @@ def login():
         if student:
             if not student.is_active:
                 return "Your account has been deactivated by Admin."
+
             session["user_id"] = student.id
             session["role"] = "student"
+            session["name"] = student.name   
+
             return redirect(url_for("student_dashboard"))
 
         # Check Company
@@ -39,10 +42,14 @@ def login():
         if company:
             if not company.is_approved:
                 return "Company not approved by Admin yet"
+
             if not company.is_active:
                 return "Your company account has been deactivated by Admin."
+
             session["user_id"] = company.id
             session["role"] = "company"
+            session["name"] = company.name
+
             return redirect(url_for("company_dashboard"))
 
         return "Invalid Credentials"
@@ -186,7 +193,18 @@ def reject_drive(drive_id):
 @app.route("/student")
 def student_dashboard():
     if "role" in session and session["role"] == "student":
-        return "Welcome Student Dashboard"
+
+        student = Student.query.get(session["user_id"])
+
+        # Only show ACTIVE + APPROVED drives
+        drives = Drive.query.filter_by(status="Active", is_approved=True).all()
+
+        return render_template(
+            "student_dashboard.html",
+            student=student,
+            drives=drives
+        )
+
     return redirect(url_for("login"))
 
 
@@ -310,15 +328,7 @@ def drive_applications(drive_id):
     return redirect(url_for("login"))
 
 
-@app.route("/shortlist_application/<int:app_id>")
-def shortlist_application(app_id):
-    if "role" in session and session["role"] == "company":
-        application = Application.query.get(app_id)
-        if application:
-            application.status = "Shortlisted"
-            db.session.commit()
-        return redirect(url_for("company_dashboard"))
-    return redirect(url_for("login"))
+
 
 
 @app.route("/select_application/<int:app_id>")
@@ -328,18 +338,61 @@ def select_application(app_id):
         if application:
             application.status = "Selected"
             db.session.commit()
-        return redirect(url_for("company_dashboard"))
+        return redirect(url_for("drive_applications", drive_id=application.drive_id))
     return redirect(url_for("login"))
 
 
-@app.route("/reject_application/<int:app_id>")
-def reject_application(app_id):
+
+
+
+@app.route("/shortlist_application/<int:application_id>")
+def shortlist_application(application_id):
     if "role" in session and session["role"] == "company":
-        application = Application.query.get(app_id)
+        application = Application.query.get(application_id)
+        if application:
+            application.status = "Shortlisted"
+            db.session.commit()
+
+        return redirect(url_for("drive_applications", drive_id=application.drive_id))
+
+    return redirect(url_for("login"))
+
+
+@app.route("/reject_application/<int:application_id>")
+def reject_application(application_id):
+    if "role" in session and session["role"] == "company":
+        application = Application.query.get(application_id)
         if application:
             application.status = "Rejected"
             db.session.commit()
-        return redirect(url_for("company_dashboard"))
+
+        return redirect(url_for("drive_applications", drive_id=application.drive_id))
+
+    return redirect(url_for("login"))
+
+
+@app.route("/apply_drive/<int:drive_id>")
+def apply_drive(drive_id):
+
+    if "role" in session and session["role"] == "student":
+
+        student_id = session["user_id"]
+
+        existing = Application.query.filter_by(
+            student_id=student_id,
+            drive_id=drive_id
+        ).first()
+
+        if not existing:
+            application = Application(
+                student_id=student_id,
+                drive_id=drive_id
+            )
+            db.session.add(application)
+            db.session.commit()
+
+        return redirect(url_for("student_dashboard"))
+
     return redirect(url_for("login"))
 
 

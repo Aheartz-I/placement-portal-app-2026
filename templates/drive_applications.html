@@ -13,19 +13,37 @@
 <tr>
 <th>Student</th>
 <th>Status</th>
+<th>Profile</th>
+<th>Resume</th>
 <th>Action</th>
 </tr>
 
 {% for application in applications %}
 
 <tr>
+    
 <td>{{ application.student.name }}</td>
 <td>{{ application.status }}</td>
+
+<td>
+{{ application.student.department }} |
+{{ application.student.skills }}
+</td>
+
+<td>
+{% if application.student.resume_filename %}
+<a href="/static/resumes/{{ application.student.resume_filename }}">View Resume</a>
+{% else %}
+No Resume
+{% endif %}
+</td>
+
 <td>
 <a href="/shortlist_application/{{ application.id }}">Shortlist</a> |
 <a href="/select_application/{{ application.id }}">Select</a> |
 <a href="/reject_application/{{ application.id }}">Reject</a>
 </td>
+
 </tr>
 
 {% endfor %}

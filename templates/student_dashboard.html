@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Dashboard</title>
+</head>
+
+<body>
+
+<h2>Welcome {{ student.name }}</h2>
+
+<h3>Available Placement Drives</h3>
+
+<table border="1">
+<tr>
+<th>Drive</th>
+<th>Job Title</th>
+<th>Company</th>
+<th>Action</th>
+</tr>
+
+{% for drive in drives %}
+<tr>
+<td>{{ drive.drive_name }}</td>
+<td>{{ drive.job_title }}</td>
+<td>{{ drive.company.name }}</td>
+
+<td>
+<a href="/apply_drive/{{ drive.id }}">Apply</a>
+</td>
+
+</tr>
+{% endfor %}
+
+</table>
+
+</body>
+</html>
