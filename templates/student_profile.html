@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Profile</title>
+</head>
+
+<body>
+
+<h2>Update Profile</h2>
+
+<form method="POST" enctype="multipart/form-data">
+
+<label>Department:</label>
+<input type="text" name="department" value="{{ student.department }}">
+<br><br>
+
+<label>Skills:</label>
+<input type="text" name="skills" value="{{ student.skills }}">
+<br><br>
+
+<label>Upload Resume:</label>
+<input type="file" name="resume">
+<br><br>
+
+<button type="submit">Update Profile</button>
+
+</form>
+
+<br>
+<a href="/student">Back to Dashboard</a>
+
+</body>
+</html>

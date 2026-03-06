@@ -1,6 +1,8 @@
 from flask import Flask, render_template, request, redirect, url_for, session
 from config import Config
 from models import db, Admin, Student, Company, Drive, Application
+import os
+
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -64,9 +66,16 @@ def register():
         email = request.form.get("email")
         password = request.form.get("password")
         role = request.form.get("role")
+        resume = request.files.get("resume")
+        resume_filename = None
+
+        if resume and resume.filename != "":
+            resume_filename = resume.filename
+            resume.save(os.path.join("static/resumes", resume_filename))
+            
 
         if role == "student":
-            student = Student(name=name, email=email, password=password)
+            student = Student(name=name, email=email, password=password, department=None, skills=None, resume_filename=resume_filename)
             db.session.add(student)
             db.session.commit()
             return redirect(url_for("login"))
@@ -196,13 +205,33 @@ def student_dashboard():
 
         student = Student.query.get(session["user_id"])
 
-        # Only show ACTIVE + APPROVED drives
-        drives = Drive.query.filter_by(status="Active", is_approved=True).all()
+        search = request.args.get("search")
+
+        if search: 
+            search_term = f"%{search}%"
+
+            drives = Drive.query.join(Company).filter(
+                Drive.is_approved == True,
+                Drive.status == "Active",
+                (
+                    Drive.job_title.ilike(search_term) |
+                    Company.name.ilike(search_term) |
+                    Drive.required_skills.ilike(search_term)
+                )
+            ).all()
+            
+        else:
+            drives = Drive.query.filter_by(is_approved=True, status="Active").all()
+
+        applications = Application.query.filter_by(student_id=student.id).all()
+        applied_drive_ids = [a.drive_id for a in applications]
 
         return render_template(
             "student_dashboard.html",
             student=student,
-            drives=drives
+            drives=drives,
+            applications=applications,
+            applied_drive_ids=applied_drive_ids
         )
 
     return redirect(url_for("login"))
@@ -371,29 +400,64 @@ def reject_application(application_id):
     return redirect(url_for("login"))
 
 
-@app.route("/apply_drive/<int:drive_id>")
+@app.route("/apply/<int:drive_id>")
 def apply_drive(drive_id):
 
     if "role" in session and session["role"] == "student":
 
         student_id = session["user_id"]
 
-        existing = Application.query.filter_by(
+        existing_application = Application.query.filter_by(
             student_id=student_id,
             drive_id=drive_id
         ).first()
 
-        if not existing:
-            application = Application(
-                student_id=student_id,
-                drive_id=drive_id
-            )
-            db.session.add(application)
-            db.session.commit()
+        if existing_application:
+            return redirect(url_for("student_dashboard"))
+
+        new_application = Application(
+            student_id=student_id,
+            drive_id=drive_id
+        )
+
+        db.session.add(new_application)
+        db.session.commit()
 
         return redirect(url_for("student_dashboard"))
 
     return redirect(url_for("login"))
+
+
+@app.route("/student_profile", methods=["GET","POST"])
+def student_profile():
+
+    if "role" in session and session["role"] == "student":
+
+        student = Student.query.get(session["user_id"])
+
+        if request.method == "POST":
+
+            department = request.form.get("department")
+            skills = request.form.get("skills")
+
+            resume = request.files.get("resume")
+
+            if resume and resume.filename != "":
+                resume_filename = resume.filename
+                resume.save(os.path.join("static/resumes", resume_filename))
+                student.resume_filename = resume_filename
+
+            student.department = department
+            student.skills = skills
+
+            db.session.commit()
+
+            return redirect(url_for("student_dashboard"))
+
+        return render_template("student_profile.html", student=student)
+
+    return redirect(url_for("login"))
+
 
 
 if __name__ == "__main__":
