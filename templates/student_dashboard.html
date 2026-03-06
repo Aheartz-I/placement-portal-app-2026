@@ -69,15 +69,20 @@
 {% if application.status == "Applied" %}
 <span style="color:blue;">Applied</span>
 
-{% elif application.status == "Selected" %}
-<span style="color:green;">{{ application.status }}</span>
-
-{% elif application.status == "Rejected" %}
-<span style="color:red;">{{ application.status }}</span>
-
 {% elif application.status == "Shortlisted" %}
 <span style="color:orange;">{{ application.status }}</span>
 
+{% elif application.status == "Interview" %}
+<span style="color:pink">{{ application.status }}</span>
+
+{% elif application.status == "Selected" %}
+<span style="color:green;">{{ application.status }}</span>
+
+{% elif application.status == "Placed" %}
+<span style="color:purple">{{ application.status }}</span>
+
+{% elif application.status == "Rejected" %}
+<span style="color:red;">{{ application.status }}</span>
 {% endif %}
 </td>
 

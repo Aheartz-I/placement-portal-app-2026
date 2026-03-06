@@ -219,7 +219,7 @@ def student_dashboard():
                     Drive.required_skills.ilike(search_term)
                 )
             ).all()
-            
+
         else:
             drives = Drive.query.filter_by(is_approved=True, status="Active").all()
 
@@ -458,6 +458,37 @@ def student_profile():
 
     return redirect(url_for("login"))
 
+
+@app.route("/interview_application/<int:application_id>")
+def interview_application(application_id):
+
+    if "role" in session and session["role"] == "company":
+
+        application = Application.query.get(application_id)
+
+        if application:
+            application.status = "Interview"
+            db.session.commit()
+
+        return redirect(url_for("drive_applications", drive_id=application.drive_id))
+
+    return redirect(url_for("login"))
+
+
+@app.route("/place_application/<int:application_id>")
+def place_application(application_id):
+
+    if "role" in session and session["role"] == "company":
+
+        application = Application.query.get(application_id)
+
+        if application:
+            application.status = "Placed"
+            db.session.commit()
+
+        return redirect(url_for("drive_applications", drive_id=application.drive_id))
+
+    return redirect(url_for("login"))
 
 
 if __name__ == "__main__":
