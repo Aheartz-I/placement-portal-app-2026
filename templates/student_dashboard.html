@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
-<head>
+
+{% extends "base.html" %}
+{% block content %}
+
 <title>Student Dashboard</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
@@ -19,7 +21,8 @@
     <button type="submit">Search</button>
 </form>
 
-<table border="1">
+<table class="table table-bordered table-striped">
+    
 <tr>
 <th>Drive</th>
 <th>Job Title</th>
@@ -37,9 +40,9 @@
 
 
 {% if drive.id in applied_drive_ids %}
-    Applied
+    <a class="btn btn-sm btn-primary" href="/apply/{{ drive.id }}">Apply</a>
 {% else %}
-    <a href="/apply/{{ drive.id }}">Apply</a>
+    <a class="btn btn-sm btn-primary" href="/apply/{{ drive.id }}">Apply</a>
 {% endif %}
 
 </td>
@@ -52,7 +55,8 @@
 
 <h3>My Applications</h3>
 
-<table border="1">
+<table class="table table-bordered table-striped">
+
 <tr>
 <th>Drive</th>
 <th>Company</th>
@@ -67,22 +71,22 @@
 
 <td>
 {% if application.status == "Applied" %}
-<span style="color:blue;">Applied</span>
+<span class="text-primary">Applied</span>
 
 {% elif application.status == "Shortlisted" %}
-<span style="color:orange;">{{ application.status }}</span>
+<span class="text-warning">Shortlisted</span>
 
 {% elif application.status == "Interview" %}
-<span style="color:pink">{{ application.status }}</span>
+<span class="text-info">Interview</span>
 
 {% elif application.status == "Selected" %}
-<span style="color:green;">{{ application.status }}</span>
+<span class="text-success">Selected</span>
 
 {% elif application.status == "Placed" %}
-<span style="color:purple">{{ application.status }}</span>
+<span class="text-dark">Placed</span>
 
 {% elif application.status == "Rejected" %}
-<span style="color:red;">{{ application.status }}</span>
+<span class="text-danger">Rejected</span>
 {% endif %}
 </td>
 
@@ -91,5 +95,4 @@
 
 </table>
 
-</body>
-</html>
+{% endblock %}

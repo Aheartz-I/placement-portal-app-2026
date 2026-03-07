@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
-<head>
+
+{% extends "base.html" %}
+{% block content %}
+
 <title>Company Dashboard</title>
 </head>
 
@@ -14,7 +16,7 @@
 
 <h3>Your Placement Drives</h3>
 
-<table border="1">
+<table class="table table-bordered table-striped">
 <tr>
 <th>Drive Name</th>
 <th>Job Title</th>
@@ -57,4 +59,5 @@
 <a href="/logout">Logout</a>
 
 </body>
-</html>
+
+{% endblock %}

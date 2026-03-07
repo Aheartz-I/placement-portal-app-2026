@@ -66,16 +66,11 @@ def register():
         email = request.form.get("email")
         password = request.form.get("password")
         role = request.form.get("role")
-        resume = request.files.get("resume")
-        resume_filename = None
-
-        if resume and resume.filename != "":
-            resume_filename = resume.filename
-            resume.save(os.path.join("static/resumes", resume_filename))
+        
             
 
         if role == "student":
-            student = Student(name=name, email=email, password=password, department=None, skills=None, resume_filename=resume_filename)
+            student = Student(name=name, email=email, password=password, department=None, skills=None, resume_filename=None)
             db.session.add(student)
             db.session.commit()
             return redirect(url_for("login"))
