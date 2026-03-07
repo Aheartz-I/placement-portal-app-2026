@@ -1,11 +1,17 @@
 body {
     font-family: Arial, sans-serif;
-    margin: 40px;
+    
+}
+
+.portal-title {
+    font-size: 28px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
 }
 
 table {
     border-collapse: collapse;
-    width: 80%;
+    width: 100%;
 }
 
 th, td {
@@ -20,3 +26,4 @@ th {
 a {
     text-decoration: none;
 }
+

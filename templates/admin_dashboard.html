@@ -1,11 +1,7 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Admin Dashboard</title>
-</head>
-<body>
+{% extends "base.html" %}
+{% block content %}
 
-<h2>Admin Dashboard</h2>
+<h2 class="mb-4">ADMIN DASHBOARD</h2><hr><br>
 
 <h3>System Statistics</h3>
 
@@ -25,7 +21,8 @@
 </form>
 <br>
 
-<table border="1">
+<table class="table table-bordered table-striped table-hover">
+
     <tr>
         <th>Name</th>
         <th>Email</th>
@@ -56,13 +53,13 @@
 
         <td>
             {% if not company.is_approved %}
-                <a href="/approve_company/{{ company.id }}">Approve</a>
+                <a href="/approve_company/{{ company.id }}" class="btn btn-sm btn-success">Approve</a>
             {% else %}
-                <a href="/reject_company/{{ company.id }}">Reject</a>
+                <a href="/reject_company/{{ company.id }}"  class="btn btn-sm btn-danger">Reject</a>
             {% endif %}
             |
             {% if company.is_active %}
-                <a href="/deactivate_company/{{ company.id }}">Deactivate</a>
+                <a href="/deactivate_company/{{ company.id }}"  class="btn btn-sm btn-warning">Deactivate</a>
             {% else %}
                 <a href="/activate_company/{{ company.id }}">Activate</a>
             {% endif %}
@@ -83,7 +80,8 @@
 <br>
 
 
-<table border="1">
+<table class="table table-bordered table-striped table-hover">
+
     <tr>
         <th>Name</th>
         <th>Email</th>
@@ -114,11 +112,12 @@
 </table>
 
 
-<hr>
+<hr><br>
 
 <h3>Placement Drives</h3>
 
-<table border="1">
+<table class="table table-bordered table-striped table-hover">
+
     <tr>
         <th>Drive Name</th>
         <th>Job Title</th>
@@ -153,11 +152,11 @@
 </table>
 
 
-<hr>
+<hr><br>
 
 <h3>Job Applications</h3>
 
-<table border="1">
+<table class="table table-bordered table-striped table-hover">
     <tr>
         <th>Student</th>
         <th>Drive</th>
@@ -177,5 +176,5 @@
     {% endfor %}
 </table>
 
-</body>
-</html>
+
+{% endblock %}

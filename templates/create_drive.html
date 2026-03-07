@@ -1,13 +1,12 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Create Placement Drive</title>
-</head>
-<body>
+{% extends "base.html" %}
+{% block content %}
+
+<title>Create Placement Drive</title>
+
 
 <h2>Create New Placement Drive</h2>
 
-<form method="POST">
+<form method="POST" class="card p-4">
 
     <label>Drive Name:</label><br>
     <input type="text" name="drive_name" required><br><br>
@@ -37,5 +36,4 @@
 <br>
 <a href="/company">Back to Dashboard</a>
 
-</body>
-</html>
+{% endblock %}
