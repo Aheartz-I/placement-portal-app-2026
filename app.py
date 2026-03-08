@@ -11,8 +11,8 @@ db.init_app(app)
 
 
 @app.route("/")
-def home():
-    return "Placement Portal Application Running"
+def index():
+    return render_template("index.html")
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -27,7 +27,7 @@ def login():
             session["role"] = "admin"
             return redirect(url_for("admin_dashboard"))
 
-        # Check Student
+        
         student = Student.query.filter_by(email=email, password=password).first()
         if student:
             if not student.is_active:
@@ -39,7 +39,7 @@ def login():
 
             return redirect(url_for("student_dashboard"))
 
-        # Check Company
+        
         company = Company.query.filter_by(email=email, password=password).first()
         if company:
             if not company.is_approved:
@@ -126,6 +126,28 @@ def admin_dashboard():
         )
 
     return redirect(url_for("login"))
+
+
+@app.route("/activate_company/<int:company_id>")
+def activate_company(company_id):
+    company = Company.query.get(company_id)
+
+    if company:
+        company.is_active = True
+        db.session.commit()
+
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/deactivate_company/<int:company_id>")
+def deactivate_company(company_id):
+    company = Company.query.get(company_id)
+
+    if company:
+        company.is_active = False
+        db.session.commit()
+
+    return redirect(url_for("admin_dashboard"))
 
 
 @app.route("/deactivate_student/<int:student_id>")
@@ -239,7 +261,7 @@ def company_dashboard():
 
         company = Company.query.get(session["user_id"])
 
-        # Check if company is approved by admin
+        
         if not company.is_approved:
             return "Your company account is waiting for admin approval"
 
@@ -490,13 +512,11 @@ if __name__ == "__main__":
     with app.app_context():
         db.create_all()
 
-        # Create predefined admin if not exists
+        
         if not Admin.query.filter_by(username="admin").first():
             admin = Admin(username="admin", password="admin123")
             db.session.add(admin)
             db.session.commit()
 
        
-
-
     app.run(debug=True)
